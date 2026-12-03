@@ -223,7 +223,7 @@ function allItems() {
 }
 function filtered() {
   let items = allItems();
-  const min = parseFloat($('#fMin').value), max = parseFloat($('#fMax').value), fp = $('#fPlat').value;
+  const { min, max } = ResultsLib.priceRange($('#fMin').value, $('#fMax').value), fp = $('#fPlat').value;
   if (!isNaN(min)) items = items.filter(i => i.price != null && i.price >= min);
   if (!isNaN(max)) items = items.filter(i => i.price != null && i.price <= max);
   if (fp) items = items.filter(i => i.platform === fp);
@@ -241,21 +241,8 @@ function filtered() {
   if ($('#fGroup').checked) items = group(items);
   return items;
 }
-// 相似商品合并：标题字二元组 Jaccard 相似度 ≥ 0.5 归为一组，组内展示最低价
-function grams(t) { t = (t || '').toLowerCase().replace(/[\s【】\[\]()（）,，。.!！、/|+\-_:：]/g, ''); const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; }
-function sim(a, b) { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n || 1); }
-function group(items) {
-  const groups = [];
-  for (const it of items.slice(0, 600)) {
-    const g = grams(it.title); let hit = null;
-    for (const gr of groups) if (sim(g, gr.g) >= 0.5) { hit = gr; break; }
-    if (hit) hit.items.push(it); else groups.push({ g, items: [it] });
-  }
-  return groups.map(gr => {
-    const sorted = gr.items.slice().sort((a, b) => (a.price ?? 1e12) - (b.price ?? 1e12));
-    return { ...sorted[0], groupSize: gr.items.length, groupMax: sorted[sorted.length - 1].price, groupPlats: [...new Set(gr.items.map(i => i.platform))] };
-  });
-}
+// 相似商品合并见 results-lib.js（ResultsLib.groupItems）
+const group = items => ResultsLib.groupItems(items);
 function skeleton(n = 12) { return Array.from({ length: n }, () => '<div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>').join(''); }
 const isFav = it => data.favorites.some(f => itemKey(f) === itemKey(it));
 function cardHtml(it, i, minPrice) {
