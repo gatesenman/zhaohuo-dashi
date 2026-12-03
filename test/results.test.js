@@ -40,3 +40,17 @@ test('价格区间填反时自动对调，空值视为未设置', () => {
   const r = priceRange('', '50');
   assert.ok(isNaN(r.min)); assert.strictEqual(r.max, 50);
 });
+
+test('itemKey：无链接的同名商品按店铺/价格区分，有链接的忽略锚点', () => {
+  const { itemKey } = require('../src/results-lib');
+  const a = { platform: 'p', title: '同名商品', shop: '甲店', price: 10, link: '' };
+  const b = { platform: 'p', title: '同名商品', shop: '乙店', price: 10, link: '' };
+  const c = { platform: 'p', title: '同名商品', shop: '甲店', price: 12, link: '' };
+  assert.notStrictEqual(itemKey(a), itemKey(b));
+  assert.notStrictEqual(itemKey(a), itemKey(c));
+  assert.strictEqual(itemKey(a), itemKey({ ...a }));
+  const l1 = { platform: 'p', title: 'x', link: 'https://h/item?id=1#reviews' };
+  const l2 = { platform: 'p', title: 'y', link: 'https://h/item?id=1' };
+  assert.strictEqual(itemKey(l1), itemKey(l2));
+  assert.notStrictEqual(itemKey(l1), itemKey({ ...l2, platform: 'q' }));
+});

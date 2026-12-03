@@ -30,7 +30,7 @@ const beltQ = (p, q) => belt && beltCity(belt) && !belt.sites.includes(p.id) && 
 const searchUrl = (p, q) => tplOf(p) ? fill(tplOf(p), beltQ(p, q)) : null;
 const uaOf = p => isMobile(p) ? UA.mobile : UA.desktop;
 const partOf = p => 'persist:' + (p.partition || p.id);
-const itemKey = it => it.platform + '|' + (it.link || it.title);
+const itemKey = it => ResultsLib.itemKey(it);
 const money = v => v == null ? '面议' : '¥' + fmtPrice(v);
 const fmtPrice = n => n == null ? '—' : (n >= 10000 ? (n / 10000).toFixed(2) + '万' : (Math.round(n * 100) / 100).toString());
 const saveSettings = () => ww.setSettings(settings);

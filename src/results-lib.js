@@ -49,6 +49,14 @@
     return { min, max };
   }
 
-  const api = { grams, sim, groupItems, priceRange, GROUP_COMPARE_CAP };
+  // 收藏/对比用的商品身份：有详情链接就以链接（去掉 #锚点）为准；
+  // 没有链接的商品只靠标题会让同平台同名的不同店铺/不同价商品互相覆盖，所以补上店铺和标价。
+  function itemKey(it) {
+    const link = String(it.link || '').replace(/#.*$/, '');
+    if (link) return it.platform + '|' + link;
+    return [it.platform, it.title || '', it.shop || '', it.price == null ? '' : it.price].join('|');
+  }
+
+  const api = { grams, sim, groupItems, priceRange, itemKey, GROUP_COMPARE_CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ResultsLib = api;
 })(typeof window !== 'undefined' ? window : globalThis);
