@@ -8,14 +8,14 @@ function parsePrice(s, opts) {
   if (!s) return null;
   if (/面议|询价|电议|议价/.test(s) && !/\d/.test(s)) return null;
   const num = x => { const n = parseFloat(String(x).replace(/,/g, '')); return isNaN(n) ? null : n; };
-  let m = /(?:[¥￥]|¥)\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)/.exec(s);
+  let m = /(?:[¥￥]|¥)\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)/.exec(s);
   if (m) return num(m[1]);
-  m = /(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)\s*元/.exec(s);
+  m = /(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)\s*元/.exec(s);
   if (m) return num(m[1]);
-  m = /(?:US\s*)?\$\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)/i.exec(s);
+  m = /(?:US\s*)?\$\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,6}(?:\.\d{1,2})?)/i.exec(s);
   if (m) return Math.round(num(m[1]) * 710) / 100; // 与 3.6 环球资源一致：1 USD≈7.1 元
   if (opts && opts.loose) {
-    m = /^(?:[¥￥$])?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)$/.exec(s);
+    m = /^(?:[¥￥$])?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)$/.exec(s);
     if (m) {
       const n = num(m[1]);
       if (n != null && n > 0 && n <= 5e7) return n;
