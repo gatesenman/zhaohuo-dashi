@@ -496,11 +496,8 @@ async function doExport(kind) {
   const rows = exportRows(); if (!rows.length) return toast('没有可导出的结果', 'warn');
   const cols = Object.keys(rows[0]); const name = `找货大师-${(lastQuery || '结果').replace(/[\\/:*?"<>|]/g, '').slice(0, 20)}-${new Date().toISOString().slice(0, 10)}`;
   let content, ext;
-  if (kind === 'csv') { ext = 'csv'; content = '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => `"${String(r[c]).replace(/"/g, '""')}"`).join(','))].join('\r\n'); }
-  else {
-    ext = 'xls'; const x = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-    content = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#FFF1EB" ss:Pattern="Solid"/></Style></Styles><Worksheet ss:Name="找货结果"><Table>${cols.map(() => '<Column ss:Width="120"/>').join('')}<Row>${cols.map(c => `<Cell ss:StyleID="h"><Data ss:Type="String">${x(c)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${cols.map(c => `<Cell><Data ss:Type="${c === '价格' && r[c] !== '' ? 'Number' : 'String'}">${x(r[c])}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet></Workbook>`;
-  }
+  if (kind === 'csv') { ext = 'csv'; content = ExportLib.buildCsv(rows, cols); }
+  else { ext = 'xls'; content = ExportLib.buildXls(rows, cols); }
   const f = await ww.saveFile(name + '.' + ext, content);
   if (f) toast(`已导出 ${rows.length} 条到 ${f}`, 'success', 4000);
   return { f, n: rows.length, len: content.length };
