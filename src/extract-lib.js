@@ -75,10 +75,11 @@ function productUrlFrom(host, obj, id) {
   }
   const h = String(host || '').replace(/^www\./, '').toLowerCase();
   id = id != null ? String(id).trim() : '';
-  if (!id || !/^\d{5,}$/.test(id.replace(/^0+/, '') || id)) {
-    // 苏宁 shop+sku 不是纯 id；微店 itemID 一般是数字。非纯数字且无模板时放弃。
-    if (!id) return '';
-  }
+  if (!id) return '';
+  // 拼模板链接的 id 必须是干净的数字（苏宁、17 网另行处理）；否则宁可标 noLink，也不生成打不开/串参数的链接。
+  const numericId = /^\d+$/.test(id);
+  const slugId = /^[A-Za-z0-9_-]+$/.test(id);
+  if (!/(?:^|\.)(?:suning|17zwd)\.com$/.test(h) && !numericId) return '';
   if (/tmall\.hk$/.test(h) && id) return 'https://detail.tmall.hk/item.htm?id=' + id;
   if (/(?:^|\.)tmall\.com$/.test(h) && id) return 'https://detail.tmall.com/item.htm?id=' + id;
   if (/(?:^|\.)taobao\.com$/.test(h) && id) return 'https://item.taobao.com/item.htm?id=' + id;
@@ -96,13 +97,14 @@ function productUrlFrom(host, obj, id) {
   if (/(?:^|\.)suning\.com$/.test(h)) {
     const shop = firstStr(obj || {}, ['salesCode', 'salesCode10', 'shopCode', 'vendorCode', 'supplierCode']);
     const pid = firstStr(obj || {}, ['catentryId', 'partnumber', 'productId', 'partNumber']) || id;
+    if (!/^\d+$/.test(shop) || !/^\d+$/.test(pid)) return '';
     if (shop && pid) {
       const base = /(?:^|\.)m\.suning\.com$/.test(h) ? 'https://m.suning.com/product/' : 'https://product.suning.com/';
       return base + shop + '/' + pid + '.html';
     }
     return '';
   }
-  if (/(?:^|\.)17zwd\.com$/.test(h) && id) return 'https://' + String(host || h) + '/item/' + id;
+  if (/(?:^|\.)17zwd\.com$/.test(h) && slugId) return 'https://' + String(host || h) + '/item/' + id;
   return '';
 }
 
