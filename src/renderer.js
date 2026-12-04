@@ -30,7 +30,7 @@ const beltQ = (p, q) => belt && beltCity(belt) && !belt.sites.includes(p.id) && 
 const searchUrl = (p, q) => tplOf(p) ? fill(tplOf(p), beltQ(p, q)) : null;
 const uaOf = p => isMobile(p) ? UA.mobile : UA.desktop;
 const partOf = p => 'persist:' + (p.partition || p.id);
-const itemKey = it => it.platform + '|' + (it.link || it.title);
+const itemKey = it => ResultsLib.itemKey(it);
 const money = v => v == null ? '面议' : '¥' + fmtPrice(v);
 const fmtPrice = n => n == null ? '—' : (n >= 10000 ? (n / 10000).toFixed(2) + '万' : (Math.round(n * 100) / 100).toString());
 const saveSettings = () => ww.setSettings(settings);
@@ -223,7 +223,7 @@ function allItems() {
 }
 function filtered() {
   let items = allItems();
-  const min = parseFloat($('#fMin').value), max = parseFloat($('#fMax').value), fp = $('#fPlat').value;
+  const { min, max } = ResultsLib.priceRange($('#fMin').value, $('#fMax').value), fp = $('#fPlat').value;
   if (!isNaN(min)) items = items.filter(i => i.price != null && i.price >= min);
   if (!isNaN(max)) items = items.filter(i => i.price != null && i.price <= max);
   if (fp) items = items.filter(i => i.platform === fp);
@@ -241,21 +241,8 @@ function filtered() {
   if ($('#fGroup').checked) items = group(items);
   return items;
 }
-// 相似商品合并：标题字二元组 Jaccard 相似度 ≥ 0.5 归为一组，组内展示最低价
-function grams(t) { t = (t || '').toLowerCase().replace(/[\s【】\[\]()（）,，。.!！、/|+\-_:：]/g, ''); const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; }
-function sim(a, b) { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n || 1); }
-function group(items) {
-  const groups = [];
-  for (const it of items.slice(0, 600)) {
-    const g = grams(it.title); let hit = null;
-    for (const gr of groups) if (sim(g, gr.g) >= 0.5) { hit = gr; break; }
-    if (hit) hit.items.push(it); else groups.push({ g, items: [it] });
-  }
-  return groups.map(gr => {
-    const sorted = gr.items.slice().sort((a, b) => (a.price ?? 1e12) - (b.price ?? 1e12));
-    return { ...sorted[0], groupSize: gr.items.length, groupMax: sorted[sorted.length - 1].price, groupPlats: [...new Set(gr.items.map(i => i.platform))] };
-  });
-}
+// 相似商品合并见 results-lib.js（ResultsLib.groupItems）
+const group = items => ResultsLib.groupItems(items);
 function skeleton(n = 12) { return Array.from({ length: n }, () => '<div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>').join(''); }
 const isFav = it => data.favorites.some(f => itemKey(f) === itemKey(it));
 function cardHtml(it, i, minPrice) {
@@ -509,11 +496,8 @@ async function doExport(kind) {
   const rows = exportRows(); if (!rows.length) return toast('没有可导出的结果', 'warn');
   const cols = Object.keys(rows[0]); const name = `找货大师-${(lastQuery || '结果').replace(/[\\/:*?"<>|]/g, '').slice(0, 20)}-${new Date().toISOString().slice(0, 10)}`;
   let content, ext;
-  if (kind === 'csv') { ext = 'csv'; content = '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => `"${String(r[c]).replace(/"/g, '""')}"`).join(','))].join('\r\n'); }
-  else {
-    ext = 'xls'; const x = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-    content = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#FFF1EB" ss:Pattern="Solid"/></Style></Styles><Worksheet ss:Name="找货结果"><Table>${cols.map(() => '<Column ss:Width="120"/>').join('')}<Row>${cols.map(c => `<Cell ss:StyleID="h"><Data ss:Type="String">${x(c)}</Data></Cell>`).join('')}</Row>${rows.map(r => `<Row>${cols.map(c => `<Cell><Data ss:Type="${c === '价格' && r[c] !== '' ? 'Number' : 'String'}">${x(r[c])}</Data></Cell>`).join('')}</Row>`).join('')}</Table></Worksheet></Workbook>`;
-  }
+  if (kind === 'csv') { ext = 'csv'; content = ExportLib.buildCsv(rows, cols); }
+  else { ext = 'xls'; content = ExportLib.buildXls(rows, cols); }
   const f = await ww.saveFile(name + '.' + ext, content);
   if (f) toast(`已导出 ${rows.length} 条到 ${f}`, 'success', 4000);
   return { f, n: rows.length, len: content.length };
