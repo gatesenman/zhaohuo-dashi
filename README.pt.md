@@ -53,7 +53,6 @@ npm start
 
 Opcional:
 
-```bash
 
 ## Stack tecnológica
 

@@ -78,7 +78,6 @@ npm start
 
 可选：
 
-```bash
 
 ## 技术栈
 

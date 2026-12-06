@@ -53,7 +53,6 @@ npm start
 
 Facultatif :
 
-```bash
 
 ## Pile technique
 
