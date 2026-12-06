@@ -35,7 +35,7 @@ npm run dist:linux    # Linux AppImage
 `appId` 保持 `com.weiwei.zhaohuo`，以便覆蓋安裝 / 解除安裝識別。產業帶相關筆記見倉庫根目錄 `產業帶研究.md`。
 
 - [3.8.0 更新說明](CHANGELOG-3.8.md)
-- [產業帶研究](產業帶研究.md)
+- [產業帶研究](产业带研究.md)
 
 歡迎通過 Issue 和 Pull Request 參與，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。安全問題請按 [SECURITY.md](SECURITY.md) 私下報告。參與時請遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
@@ -78,7 +78,6 @@ npm start
 
 可選：
 
-```bash
 
 ## 技術棧
 

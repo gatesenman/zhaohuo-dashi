@@ -53,7 +53,6 @@ npm start
 
 Optional:
 
-```bash
 
 ## Tech stack
 
