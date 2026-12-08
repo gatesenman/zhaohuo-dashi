@@ -305,3 +305,23 @@ ipcMain.handle('image:fromUrl', async (_e, url, partition) => {
   } catch { return null; }
 });
 ipcMain.handle('extract:warm', (_e, jobs) => { extractor.warm(jobs); return true; });
+
+/* gatesenman: version-check + online-update + copyright */
+try {
+  const __gsu = require("./gatesenmanUpdateBridge.cjs");
+  const __electron = require('electron');
+  const __pkg = require("../package.json");
+  __gsu.registerGatesenmanUpdates({
+    app: __electron.app,
+    Menu: __electron.Menu,
+    dialog: __electron.dialog,
+    shell: __electron.shell,
+    ipcMain: __electron.ipcMain,
+    owner: 'gatesenman',
+    repo: "zhaohuo-dashi",
+    productName: __pkg.productName || __pkg.name || "zhaohuo-dashi",
+  });
+} catch (e) {
+  console.warn('[gatesenman-update] bridge failed', e);
+}
+
